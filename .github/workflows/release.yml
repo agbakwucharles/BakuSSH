@@ -2,6 +2,8 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # A manual run builds the installers without creating a release.
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -25,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Check that the tag matches the app version
+        if: github.ref_type == 'tag'
         shell: bash
         run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./src-tauri/tauri.conf.json").version')"
       - if: runner.os == 'Linux'
@@ -75,6 +78,7 @@ jobs:
 
   draft:
     needs: build
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
