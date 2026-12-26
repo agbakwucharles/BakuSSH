@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security problem, stop here and follow SECURITY.md instead.
+        Remove passwords, keys, host names and IP addresses from everything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect to …
+        2. Open …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BakuSSH version
+      description: Settings > Data
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Your system
+      placeholder: Fedora 42, GNOME, installed from the RPM
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: The server's system, if it matters
+      placeholder: Debian 12, OpenSSH 9.2
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines
+      description: Settings > Data shows the log folder. Known credentials are removed from logs, but check before you paste.
+      render: text

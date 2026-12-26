@@ -1,0 +1,78 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn typecheck
+      - run: yarn lint
+      - run: yarn test
+      - run: yarn build
+
+  # The Linux runner has systemd and Docker, so the server tools meet the real thing here.
+  backend:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: runner.os == 'Linux'
+        run: .github/linux-packages.sh
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      # Tauri checks that the built interface exists.
+      - run: mkdir -p dist && echo ok > dist/index.html
+        shell: bash
+      - if: runner.os == 'Linux'
+        run: cargo fmt --check
+        working-directory: src-tauri
+      - run: cargo clippy --all-targets --locked -- -D warnings
+        working-directory: src-tauri
+      # The integration tests start an OpenSSH server, which the Windows runner cannot do unprivileged.
+      - run: cargo test --locked ${{ runner.os == 'Windows' && '--lib' || '' }}
+        working-directory: src-tauri
+
+  distributions:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:24.04", "debian:12", "fedora:42", "rockylinux/rockylinux:9"]
+    steps:
+      - uses: actions/checkout@v7
+      - run: .github/linux-packages.sh
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          shared-key: distributions
+      - run: mkdir -p dist && echo ok > dist/index.html
+      - run: tests/containers/run.sh ${{ matrix.image }}
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: yarn audit --groups dependencies --level high || [ $? -lt 8 ]
+      - run: cargo install cargo-audit --locked && cargo audit
+        working-directory: src-tauri

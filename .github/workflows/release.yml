@@ -1,0 +1,90 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: "deb,rpm,appimage" }
+          - { name: macos-arm64, os: macos-latest, target: aarch64-apple-darwin, bundles: "app,dmg" }
+          - { name: macos-x64, os: macos-latest, target: x86_64-apple-darwin, bundles: "app,dmg" }
+          - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, bundles: "msi,nsis" }
+    runs-on: ${{ matrix.os }}
+    env:
+      HAS_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the app version
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./src-tauri/tauri.conf.json").version')"
+      - if: runner.os == 'Linux'
+        run: .github/linux-packages.sh
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: yarn
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }} && rustup default stable
+      - run: yarn install --frozen-lockfile
+      # Empty signing variables would break the build, so they are only set when a certificate exists.
+      - name: Set up macOS signing
+        if: runner.os == 'macOS' && env.HAS_CERTIFICATE == 'true'
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          ID: ${{ secrets.APPLE_ID }}
+          PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          {
+            echo "APPLE_CERTIFICATE<<END_OF_CERTIFICATE"; echo "$CERTIFICATE"; echo "END_OF_CERTIFICATE"
+            echo "APPLE_CERTIFICATE_PASSWORD=$CERTIFICATE_PASSWORD"
+            echo "APPLE_SIGNING_IDENTITY=$IDENTITY"
+            echo "APPLE_ID=$ID"
+            echo "APPLE_PASSWORD=$PASSWORD"
+            echo "APPLE_TEAM_ID=$TEAM"
+          } >> "$GITHUB_ENV"
+      - run: yarn tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        env:
+          CI: "true"
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir out
+          find "src-tauri/target/${{ matrix.target }}/release/bundle" -maxdepth 2 -type f \
+            \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.dmg' -o -name '*.msi' -o -name '*-setup.exe' \) \
+            -exec cp {} out/ \;
+          ls -l out
+          test -n "$(ls out)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+      - run: cd out && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" out/* --draft --title "BakuSSH $GITHUB_REF_NAME" --notes "See CHANGELOG.md."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
