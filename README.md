@@ -18,7 +18,7 @@ BakuSSH is a desktop app for managing remote servers over SSH: terminals, files,
 
 Everything stays on your computer. There is no account, cloud service, telemetry or advertising, and nothing is installed on your servers.
 
-> **Status: 0.1.0, first development version.** It has been run on macOS (Apple silicon). Linux and Windows builds are set up but have not been run on real machines yet. See [what is verified](#what-is-verified).
+> **Status: 0.1.0, first development version.** It has been run on macOS (Apple silicon). On Linux and Windows, CI builds the code and runs the tests, but nobody has tried the app by hand. See [what is verified](#what-is-verified).
 
 ## Features
 
@@ -114,7 +114,7 @@ You need Rust 1.89 or later, Node.js 22 or later, Yarn 1 and the system packages
 | Main workflows by hand in the app (macOS, Apple silicon) | Connect, terminals, files, transfer, sync, tunnel, live log, reconnect |
 | Linux metrics, the systemd service list and the Docker container list | Shown correctly for Ubuntu 24.04 and Debian 12 servers. Actions such as restarting were not tried there |
 | Podman and PM2 | Parsers tested with recorded output. Not yet run against real servers |
-| Linux and Windows desktop builds | Not yet run. CI builds and tests the code on them |
+| Linux and Windows | CI builds the code and runs the tests, on Windows without those that need an SSH server. The app window and installers have not been tried |
 
 ## Known limits
 
