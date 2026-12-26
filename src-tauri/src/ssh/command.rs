@@ -110,6 +110,8 @@ mod tests {
         assert!(Cmd::new("ls").arg("a\0b").is_err());
     }
 
+    /// Runs the local shell, which Windows does not have. The commands themselves only ever run on servers.
+    #[cfg(unix)]
     #[test]
     fn script_arguments_are_positional() {
         let c = Cmd::script("printf '%s|%s' \"$1\" \"$2\"").arg("x; id").unwrap().arg("it's").unwrap();
