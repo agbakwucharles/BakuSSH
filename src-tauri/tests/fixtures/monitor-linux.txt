@@ -1,0 +1,39 @@
+@@uname
+Linux
+6.17.1-300.fc43.x86_64
+x86_64
+@@host
+web-1
+@@os
+NAME="Fedora Linux"
+PRETTY_NAME="Fedora Linux 43 (Server Edition)"
+@@stat
+cpu  100 0 100 800 0 0 0 0 0 0
+cpu0 50 0 50 400 0 0 0 0 0 0
+cpu1 50 0 50 400 0 0 0 0 0 0
+@@mem
+MemTotal:        8000000 kB
+MemFree:         1000000 kB
+MemAvailable:    6000000 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+@@load
+0.50 0.25 0.10 1/200 12345
+@@uptime
+1000.00 1900.00
+@@net
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo: 999 1 0 0 0 0 0 0 999 1 0 0 0 0 0 0
+  eth0: 1000 1 0 0 0 0 0 0 500 1 0 0 0 0 0 0
+@@df
+Filesystem     Type     1024-blocks     Used Available Capacity Mounted on
+/dev/vda3      xfs         50000000 20000000  30000000      40% /
+tmpfs          tmpfs        4000000        0   4000000       0% /dev/shm
+/dev/sdb1      ext4         1000000   500000    500000      50% /mnt/my disk
+@@procs
+143
+@@temp
+acpitz 27800
+coretemp 47000
+@@end

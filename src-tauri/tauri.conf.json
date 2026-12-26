@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BakuSSH",
+  "version": "0.1.0",
+  "identifier": "app.techwithbaku.bakussh",
+  "build": {
+    "beforeDevCommand": "yarn dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "yarn build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "BakuSSH",
+        "width": 1320,
+        "height": 840,
+        "minWidth": 900,
+        "minHeight": 560,
+        "backgroundColor": "#0c0c0d"
+      }
+    ],
+    "security": {
+      "capabilities": ["main"],
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data:",
+        "font-src": "'self'",
+        "connect-src": "ipc: http://ipc.localhost",
+        "object-src": "'none'",
+        "frame-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "DeveloperTool",
+    "shortDescription": "Local-first remote infrastructure manager",
+    "longDescription": "SSH terminals, SFTP, monitoring, services, containers and tunnels in one local-first desktop app.",
+    "copyright": "Copyright (c) 2026 TechWithBaku",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "resources": { "../THIRD_PARTY_LICENSES.txt": "THIRD_PARTY_LICENSES.txt" },
+    "publisher": "TechWithBaku",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "linux": {
+      "deb": { "section": "net" },
+      "rpm": { "release": "1" }
+    },
+    "macOS": { "minimumSystemVersion": "13.3", "signingIdentity": "-" },
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  }
+}

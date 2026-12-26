@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f5f5f6;
+  --panel: #ffffff;
+  --raised: #ededf0;
+  --line: #d9d9de;
+  --fg: #18181b;
+  --muted: #5c5c66;
+  --accent: #c81e23;
+  --accent-fg: #ffffff;
+  --accent-text: #b5161b;
+  --good: #0a7a1c;
+  --warn: #8a5a00;
+  --bad: #b5161b;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0c0c0d;
+  --panel: #141416;
+  --raised: #1f1f23;
+  --line: #2b2b30;
+  --fg: #ececee;
+  --muted: #9d9da6;
+  --accent: #cf2026;
+  --accent-fg: #ffffff;
+  --accent-text: #ff6b6e;
+  --good: #35c04c;
+  --warn: #f0b429;
+  --bad: #ff6b6e;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-text: var(--accent-text);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+}
+@layer base {
+  * { border-color: var(--line); }
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+  button { cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent-text); outline-offset: -1px; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid transparent; background-clip: content-box; border-radius: 6px; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+@utility selectable {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.xterm { height: 100%; padding: 6px 0 0 8px; }
+.xterm .xterm-viewport { background: transparent !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

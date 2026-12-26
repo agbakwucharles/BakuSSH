@@ -1,0 +1,53 @@
+[package]
+name = "bakussh"
+version = "0.1.0"
+description = "Local-first remote infrastructure manager"
+authors = ["TechWithBaku"]
+license = "MIT"
+repository = "https://github.com/agbakwucharles/BakuSSH"
+edition = "2024"
+rust-version = "1.89"
+
+[lib]
+name = "bakussh_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = "2.9"
+tauri-plugin-notification = "2.8"
+tauri-plugin-clipboard-manager = "2"
+russh = { version = "0.67.1", default-features = false, features = ["ring", "flate2", "cipher-aes-cbc", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh", "kex-mlkem", "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1"] }
+russh-sftp = "4.0"
+rusqlite = { version = "0.44", features = ["bundled"] }
+keyring = "4.2"
+portable-pty = "0.9"
+tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "fs", "process"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+async-trait = "0.1"
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.11"
+globset = "0.4"
+base64 = "0.22"
+zeroize = { version = "1", features = ["derive"] }
+log = { version = "0.4", features = ["std"] }
+futures = "0.3"
+
+[dev-dependencies]
+tempfile = "3"
+
+# Slim debug info keeps incremental links fast.
+[profile.dev]
+debug = "line-tables-only"
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+lto = "thin"
+strip = true
