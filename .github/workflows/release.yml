@@ -57,7 +57,9 @@ jobs:
             echo "APPLE_PASSWORD=$PASSWORD"
             echo "APPLE_TEAM_ID=$TEAM"
           } >> "$GITHUB_ENV"
+      # PowerShell would turn the comma in the list of bundles into a space.
       - run: yarn tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        shell: bash
         env:
           CI: "true"
           APPIMAGE_EXTRACT_AND_RUN: "1"
